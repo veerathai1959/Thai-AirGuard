@@ -53,6 +53,10 @@ button{cursor:pointer}
   display:flex;align-items:center;gap:6px;box-shadow:var(--shadow)}
 .lay i{width:10px;height:10px;border-radius:50%}
 .lay[aria-pressed=false]{opacity:.5}
+.gibs-days{display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:var(--shadow)}
+.gibs-days[hidden]{display:none!important}
+.gday{flex:1;border:0;background:transparent;border-radius:7px;padding:4px 5px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.gday.on{background:#7c3aed;color:#fff}
 
 .sheet{position:absolute;z-index:900;left:0;right:0;bottom:0;max-height:58dvh;overflow:auto;background:var(--surface);
   border-radius:24px 24px 0 0;border-top:1px solid var(--line);box-shadow:var(--shadow);padding:14px 16px calc(16px + env(safe-area-inset-bottom));
@@ -87,6 +91,11 @@ button{cursor:pointer}
 .pmcard.est-card .src-tag{background:rgba(15,23,42,.1);color:var(--muted)}
 .big{font-size:38px;font-weight:800;line-height:1}
 .sm{font-size:12px;opacity:.92;margin-top:4px}
+.poll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-top:10px}
+.poll-item{padding:7px 8px;border-radius:12px;background:var(--soft);border:1px solid var(--line);text-align:center}
+.poll-item small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.poll-item b{display:block;font-size:13.5px;margin-top:1px;color:var(--text)}
+.poll-item span{display:block;font-size:9.5px;color:var(--muted)}
 .fcard{position:relative;overflow:hidden;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);
   background:radial-gradient(120% 85% at 92% 100%,rgba(254,240,138,.28) 0%,rgba(251,146,60,.16) 42%,transparent 75%),
     linear-gradient(135deg,#7f1d1d 0%,#dc2626 52%,#ea580c 100%);
@@ -105,6 +114,13 @@ button{cursor:pointer}
 .fitem-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;flex-wrap:wrap}
 .fitem-coord{color:var(--accent);font-variant-numeric:tabular-nums;font-size:11.5px}
 .fitem-meta{color:var(--muted);margin-top:2px}
+.lu-pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(16,185,129,.14);color:#047857;border:1px solid rgba(16,185,129,.35)}
+[data-theme=dark] .lu-pill{color:#6ee7b7}
+.lu-pill.forest{background:rgba(239,68,68,.14);color:#b91c1c;border-color:rgba(239,68,68,.35)}
+[data-theme=dark] .lu-pill.forest{color:#fca5a5}
+.lu-pill.agri{background:rgba(245,158,11,.15);color:#b45309;border-color:rgba(245,158,11,.35)}
+[data-theme=dark] .lu-pill.agri{color:#fcd34d}
+.src-badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;background:var(--soft);color:var(--accent);border:1px solid var(--line)}
 .fitem-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .fitem-btn{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:4px}
 .fitem-btn.nav{background:#0284c7;border-color:#0284c7;color:#fff}
@@ -198,6 +214,11 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
     <button class="lay" id="lWind" aria-pressed="true"><i style="background:var(--wind)"></i>ทิศทางลม</button>
     <button class="lay" id="lBase"><i style="background:#0ea5e9"></i><span>🛰️ ดาวเทียม</span></button>
     <button class="lay" id="lGibs" aria-pressed="false"><i style="background:#a78bfa"></i>ภาพ NASA</button>
+    <div class="gibs-days" id="gibsDays" role="group" aria-label="เลือกวันย้อนหลังภาพ NASA" hidden>
+      <button type="button" class="gday" data-gday="1">-1 วัน</button>
+      <button type="button" class="gday" data-gday="2">-2 วัน</button>
+      <button type="button" class="gday" data-gday="3">-3 วัน</button>
+    </div>
   </div>
 
   <button type="button" class="exit-full" id="bExitFull" aria-label="ออกจากโหมดเต็มจอ">⛶ หน้าจอปกติ</button>
@@ -269,11 +290,11 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
         <button class="btn pri" id="bSaveSet" style="width:100%;margin-top:10px">บันทึกเงื่อนไข</button>
         <p class="note">อีเมล / SMS / LINE ต้องมีเซิร์ฟเวอร์ส่งแทน (เว็บเปล่าส่งเองไม่ได้) จึงยังไม่เปิดให้ใช้ในหน้านี้</p>
       </div>
-      <div class="sec"><h3>แหล่งข้อมูลจุดความร้อนและ Proxy / Worker</h3>
-        <div class="f"><label for="sKey">NASA FIRMS MAP_KEY (ใช้เมื่อเรียก FIRMS ตรงจากเครื่อง)</label><input type="password" id="sKey" autocomplete="off" placeholder="วางคีย์ที่นี่ หรือเว้นว่างหากให้ Worker จัดการคีย์" /></div>
-        <div class="f"><label for="sProxy">Proxy / Worker URL (รองรับทั้ง Air4Thai และ FIRMS)</label><input type="text" id="sProxy" autocomplete="off" placeholder="เช่น https://airguard-proxy.your-name.workers.dev/?url=" /></div>
-        <p class="note"><b>ความปลอดภัยของ MAP_KEY:</b> คีย์ที่ใส่ในเครื่องถูกเก็บใน localStorage ของเบราว์เซอร์นี้และแนบไปกับ URL ของ FIRMS แนะนำให้ใช้ Worker เก็บคีย์ฝั่งเซิร์ฟเวอร์เป็นหลัก และไม่แชร์เครื่อง/ไฟล์ที่มีคีย์ให้ผู้อื่น</p>
-        <p class="note">ใช้ <b>NOAA-20</b> และ <b>NOAA-21</b> เป็นหลัก (SNPP เป็นแหล่งเสริม) ขอข้อมูล 2 วันแล้วกรองอายุไม่เกิน 24 ชม. เฉพาะ<b>ประเทศไทยและชายแดนประเทศเพื่อนบ้านโดยรอบ</b></p>
+      <div class="sec"><h3>แหล่งข้อมูลจุดความร้อน (NASA FIRMS + GISTDA) และ Proxy</h3>
+        <div class="f"><label for="sKey">NASA FIRMS MAP_KEY (เว้นว่างได้หากใช้คีย์ใน Worker)</label><input type="password" id="sKey" autocomplete="off" placeholder="เว้นว่างไว้ (ระบบใช้ FIRMS_KEY จาก Worker อัตโนมัติ)" /></div>
+        <div class="f"><label for="sGistdaKey">GISTDA API Key (เว้นว่างได้หากใช้คีย์ใน Worker)</label><input type="password" id="sGistdaKey" autocomplete="off" placeholder="เว้นว่างไว้ (ระบบใช้ GISTDA_KEY จาก Worker อัตโนมัติ)" /></div>
+        <div class="f"><label for="sProxy">Proxy / Worker URL (ตั้งค่าเริ่มต้นให้พร้อมใช้งานแล้ว)</label><input type="text" id="sProxy" autocomplete="off" placeholder="https://thai-airguard.veerathai.workers.dev/?url=" /></div>
+        <p class="note"><b>การทำงานร่วมกันของ 2 แหล่ง:</b> ระบบดึงข้อมูลจุดความร้อนจากทั้ง <b>NASA FIRMS</b> (NOAA-20 / NOAA-21) และ <b>GISTDA API</b> ผ่าน Cloudflare Worker แล้วยุบรวมจุดที่ซ้ำกันโดยอัตโนมัติ (ห่าง &lt; 0.8 กม. และเวลาห่าง &le; 1.5 ชม.) พร้อมเติมข้อมูล<b>ประเภทพื้นที่</b> (ป่าอนุรักษ์, ป่าสงวนฯ, พื้นที่เกษตร, เขต ส.ป.ก.) และชื่อหมู่บ้าน/ตำบลจาก GISTDA ให้ทันที</p>
       </div>
       <div class="sec">
         <h3>PWA โหลดไฟล์และคู่มือติดตั้ง</h3>
@@ -287,7 +308,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
           <ol class="guide-list">
             <li>อัปโหลดทั้ง 3 ไฟล์ขึ้นเซิร์ฟเวอร์ที่รองรับ <b>HTTPS</b> เช่น GitHub Pages, Cloudflare Pages หรือเว็บเซิร์ฟเวอร์ทั่วไป</li>
             <li>เปิดผ่าน <code>https://</code> เพื่อให้ Service Worker และ GPS ทำงานสมบูรณ์</li>
-            <li>หากสถานี Air4Thai ติดบล็อก CORS หรือต้องการซ่อน FIRMS MAP_KEY ให้ตั้งค่า Proxy / Worker ด้านบน</li>
+            <li>ระบบตั้งค่า Proxy / Worker URL ไว้ให้พร้อมเชื่อมต่อ Air4Thai, NASA FIRMS และ GISTDA แล้ว</li>
           </ol>
         </div>
         <div class="subsec">
@@ -306,7 +327,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
         </div>
       </div>
       <div class="sec"><h3>เกี่ยวกับข้อมูลและโหมดออฟไลน์</h3>
-        <p class="note" style="margin:0">PM2.5: สถานีตรวจวัดกรมควบคุมมลพิษ (Air4Thai) ใช้เฉพาะสถานีที่สดภายใน 3 ชม. และอยู่ห่างไม่เกิน 50 กม. · พยากรณ์/ย้อนหลัง: Open-Meteo (CAMS) · จุดความร้อน: NASA FIRMS (VIIRS) NOAA-20/NOAA-21 เป็นหลัก ดึงย้อนหลัง 2 วันและกรองอายุ ≤ 24 ชม. เฉพาะไทยและชายแดนใกล้เคียง</p>
+        <p class="note" style="margin:0">PM2.5 &amp; มลพิษร่วม: สถานีตรวจวัดกรมควบคุมมลพิษ (Air4Thai) ใช้เฉพาะสถานีที่สดภายใน 3 ชม. และอยู่ห่างไม่เกิน 50 กม. · พยากรณ์/ย้อนหลัง: Open-Meteo (CAMS) · จุดความร้อน: ผสาน NASA FIRMS (VIIRS NOAA-20/21) และ GISTDA Hotspot API (ระบุประเภทพื้นที่ในไทย) กรองอายุ ≤ 24 ชม. · ภาพดาวเทียม NASA GIBS (NOAA-20) เลือกดูย้อนหลังได้ 1–3 วัน</p>
         <p class="note" style="margin-top:8px"><b>โหมดออฟไลน์:</b> เมื่อไม่มีอินเทอร์เน็ต แผนที่ (ไทล์แผนที่/ภาพดาวเทียม) การค้นหาสถานที่ และข้อมูลสดจากบริการภายนอกอาจใช้ไม่ได้หรือแสดงได้เฉพาะข้อมูลแคชที่มีอยู่เดิม ระบบจะไม่ใช้ข้อมูลเก่า/แคชยิงแจ้งเตือนสด</p>
         <p class="disc"><b>ข้อจำกัด:</b> ข้อมูลจุดความร้อนจากดาวเทียมมีดีเลย์ราว 3 ชม. และดาวเทียมผ่านเพียงบางช่วงของวัน การ <b>ไม่พบจุดความร้อนไม่ได้หมายความว่าไม่มีไฟ</b> แต่ละจุดคือพิกเซล VIIRS ขนาดราว 375 ม. ไม่ใช่ขนาดพื้นที่เผาไหม้จริง แอปนี้ไม่ใช่ข้อมูลทางการ โปรดใช้ประกอบกับประกาศของหน่วยงานรัฐ และโทร 1784 / 191 เมื่อพบเหตุไฟไหม้</p>
       </div>
@@ -318,16 +339,22 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
 
 <script>addEventListener("load",()=>{if(typeof L==="undefined")document.getElementById("map").innerHTML='<div style="padding:96px 20px;text-align:center;color:var(--muted)">โหลดไลบรารีแผนที่ไม่สำเร็จ (อาจอยู่ในโหมดออฟไลน์หรือ CDN ถูกบล็อก) — แผนที่และข้อมูลสดจากบริการภายนอกอาจใช้ไม่ได้ชั่วคราว กดปุ่ม <b>⚡ สแกนใหม่</b> เมื่อออนไลน์</div>'})</script>
 <script>
-const CFG={proxy:"",realtimeMin:5,maxStationKm:50,maxStationAgeHours:3,maxFutureSkewMinutes:15,maxFireAgeHours:24,freshFireHours:3,alertFireAgeHours:12,staleWarnMinutes:30,nearFireKm:15,farFireKm:30,windConeDeg:35,maxHourlyAreas:4,tileUrl:"",tileAttr:""};
+const CFG={proxy:"https://thai-airguard.veerathai.workers.dev/?url=",realtimeMin:5,maxStationKm:50,maxStationAgeHours:3,maxFutureSkewMinutes:15,maxFireAgeHours:24,freshFireHours:3,alertFireAgeHours:12,staleWarnMinutes:30,nearFireKm:15,farFireKm:30,windConeDeg:35,maxHourlyAreas:4,tileUrl:"",tileAttr:""};
 /* กรอบพิกัดครอบคลุมประเทศไทยและชายแดนประเทศเพื่อนบ้านโดยรอบ (Lat 5.0°N–21.0°N, Lng 96.5°E–107.0°E) */
 const TH_BORDER_BBOX="96.5,5.0,107.0,21.0";
 const SCOPE_LABEL="ไทยและชายแดนใกล้เคียง";
-const SAT_PRIORITY={VIIRS_NOAA20_NRT:1,VIIRS_NOAA21_NRT:2,VIIRS_SNPP_NRT:3};
+const SAT_PRIORITY={VIIRS_NOAA20_NRT:1,VIIRS_NOAA21_NRT:2,GISTDA_VIIRS:2,VIIRS_SNPP_NRT:3};
 const satShortLabel=sat=>{
   if(sat==="VIIRS_NOAA20_NRT") return "NOAA-20 (หลัก)";
   if(sat==="VIIRS_NOAA21_NRT") return "NOAA-21 (หลัก)";
   if(sat==="VIIRS_SNPP_NRT") return "Suomi NPP (เสริม)";
+  if(sat==="GISTDA_VIIRS") return "GISTDA VIIRS";
   return sat||"VIIRS";
+};
+const fireSourceLabel=src=>{
+  if(src==="both") return "NASA + GISTDA";
+  if(src==="gistda") return "GISTDA";
+  return "NASA FIRMS";
 };
 const DEFAULT_BKK_AREA={id:"default_bkk",label:"กรุงเทพมหานคร",lat:13.7563,lng:100.5018,desc:"ศูนย์กลางกรุงเทพมหานคร (ค่าเริ่มต้น)",isDefault:true};
 const $=s=>document.querySelector(s);
@@ -410,7 +437,7 @@ let initialFires=[], initialHasFireSnapshot=false, initialFireMode="history24h",
 
 const S={
   areas:normAreas,noti:safeNoti,sent:safeSent,
-  set:Object.assign({pm:37.5,radius:CFG.farFireKm,realtimeMin:CFG.realtimeMin,browser:false,key:"",proxy:"",base:"road",gibs:false,
+  set:Object.assign({pm:37.5,radius:CFG.farFireKm,realtimeMin:CFG.realtimeMin,browser:false,key:"",gistdaKey:"",proxy:CFG.proxy,base:"road",gibs:false,gibsDays:1,
     theme:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"},savedSet),
   sel:String(load("ag.sel",DEFAULT_BKK_AREA.id)),
   mePos:null,stations:[],model:{},series:{},wind:{},
@@ -421,7 +448,7 @@ const S={
   lay:{pm:true,fire:true,wind:true},
   st:{
     scanning:false,air:"กำลังโหลดค่าฝุ่น…",
-    fire:`กำลังสแกนจุดความร้อน NOAA-20 / NOAA-21 เฉพาะ${SCOPE_LABEL}…`,
+    fire:`กำลังสแกนจุดความร้อน NASA / GISTDA (${SCOPE_LABEL})…`,
     time:null,lastOkTime:null,
     lastOkBySource:{air:null,fire:null,mw:null},
     airErr:false,fireErr:false,mwErr:false,offline:!navigator.onLine
@@ -431,12 +458,15 @@ const S={
 if(typeof S.set.pm!=="number"||!isFinite(S.set.pm)||S.set.pm<=0) S.set.pm=37.5;
 if(typeof S.set.radius!=="number"||!isFinite(S.set.radius)||S.set.radius<=0) S.set.radius=CFG.farFireKm;
 if(![3,5,10,15].includes(Number(S.set.realtimeMin))) S.set.realtimeMin=CFG.realtimeMin;
-if(typeof S.set.proxy!=="string") S.set.proxy="";
+if(![1,2,3].includes(Number(S.set.gibsDays))) S.set.gibsDays=1;
+if(typeof S.set.proxy!=="string"||!S.set.proxy.trim()) S.set.proxy=CFG.proxy;
+if(typeof S.set.gistdaKey!=="string") S.set.gistdaKey="";
 store("ag.set",S.set); store("ag.sent",S.sent);
 try{localStorage.removeItem("ag.cache")}catch{}
 
 const getRefreshMs=()=>Math.max(3,Number(S.set.realtimeMin)||CFG.realtimeMin)*60*1000;
 const getProxyPrefix=()=>String((S.set.proxy||CFG.proxy||"").trim());
+const hasFireConfigured=()=>Boolean(S.set.key||S.set.gistdaKey||getProxyPrefix());
 const getNearKm=()=>CFG.nearFireKm;
 const getFarKm=()=>Math.max(getNearKm(),Number(S.set.radius)||CFG.farFireKm);
 
@@ -578,6 +608,7 @@ const fmtPlaceLocal=(loc,forceNear)=>(!forceNear&&loc.distKm<=3)?loc.label:`ใ�
 const placeKey=c=>`${c.lat.toFixed(4)},${c.lng.toFixed(4)}`;
 
 function firePlaceText(f){
+  if(f&&f.gistdaPlace) return f.gistdaPlace;
   const coord=sanitizeCoord(f&&f.lat,f&&f.lng);
   if(!coord) return "พิกัดไม่ถูกต้อง";
   const key=placeKey(coord);
@@ -590,6 +621,7 @@ const placePending=new Map();
 let nomChain=Promise.resolve();
 const nomQueue=fn=>{const run=nomChain.then(()=>fn());nomChain=run.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,1100)));return run};
 function placeNeedsAsync(f){
+  if(f&&f.gistdaPlace) return false;
   const coord=sanitizeCoord(f&&f.lat,f&&f.lng);
   if(!coord) return false;
   const key=placeKey(coord);
@@ -781,6 +813,11 @@ $("#map").addEventListener("touchend",ev=>{
   if(tapPrev&&now-tapPrev<300){tapPrev=0;mapDblToggle(ev.target)}else tapPrev=now;
 },{passive:true});
 
+function gibsDateStr(daysAgo=1){
+  const n=[1,2,3].includes(Number(daysAgo))?Number(daysAgo):1;
+  return new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+}
+
 function setTiles(){
   if(!hasMap()) return;
   [tiles,labelsL,gibsL].forEach(l=>l&&map.removeLayer(l));labelsL=gibsL=null;
@@ -791,14 +828,20 @@ function setTiles(){
   tiles=L.tileLayer(t.u,{maxZoom:19,attribution:t.a,zIndex:1}).addTo(map);
   if(!sat) tiles.on("tileerror",()=>{if(++tErr===6&&!CFG.tileUrl&&tIdx<TILES.length-1){tIdx++;tErr=0;toast("เปลี่ยนไปใช้แหล่งแผนที่สำรอง");setTiles()}});
   if(S.set.gibs){
-    const d=new Date(Date.now()-864e5).toISOString().slice(0,10);
-    gibsL=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
-      {maxNativeZoom:9,maxZoom:19,opacity:.88,zIndex:2,className:"nasa-gibs-layer",attribution:"NASA GIBS"}).addTo(map);
+    const d=gibsDateStr(S.set.gibsDays);
+    gibsL=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
+      {maxNativeZoom:9,maxZoom:19,opacity:.88,zIndex:2,className:"nasa-gibs-layer",attribution:`NASA GIBS (${d})`}).addTo(map);
   }
   if(sat) labelsL=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,zIndex:3}).addTo(map);
 }
 
 function fireStrength(f){return f.conf==="h"?"สูง":"ปกติ"}
+function landUseClass(lu){
+  const s=String(lu||"");
+  if(/ป่า/.test(s)) return "forest";
+  if(/เกษตร|ส\.ป\.ก/.test(s)) return "agri";
+  return "";
+}
 function renderMap(){
   if(!hasMap()||!stationL||!fireL||!windL||!areaL) return;
   clearScanVisuals();
@@ -810,27 +853,35 @@ function renderMap(){
 
   if(S.lay.pm) S.stations.filter(isStationFresh).forEach(s=>{
     const l=lvl(s.pm);
+    const extraGases=[
+      s.pm10!=null?`PM10: ${s.pm10} µg/m³`:null,
+      s.o3!=null?`O3: ${s.o3} ppb`:null,
+      s.no2!=null?`NO2: ${s.no2} ppb`:null,
+      s.co!=null?`CO: ${s.co} ppm`:null
+    ].filter(Boolean).join(" · ");
     L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="pin ${l.dk?"dk":""}" style="background:${l.c}">${Math.round(s.pm)}</div>`})})
-     .bindPopup(`<b>${esc(s.name)}</b><br>PM2.5 ${s.pm} µg/m³ · ${l.n}<br><small>วัดเมื่อ ${esc(s.time||"ไม่ระบุเวลา")}${s.ts?` (${esc(fmtAgeFromMs(s.ts))})`:""}</small>`).addTo(stationL);
+     .bindPopup(`<b>${esc(s.name)}</b><br>PM2.5 ${s.pm} µg/m³ · ${l.n}`+(extraGases?`<br><small>${esc(extraGases)}</small>`:"")+`<br><small>วัดเมื่อ ${esc(s.time||"ไม่ระบุเวลา")}${s.ts?` (${esc(fmtAgeFromMs(s.ts))})`:""}</small>`).addTo(stationL);
   });
   if(S.lay.fire) S.fires.forEach(f=>{
     const coord=sanitizeCoord(f&&f.lat,f&&f.lng);
     if(!coord) return;
     const fresh=f.ageHours<=CFG.freshFireHours;
+    const fillHex=f.landUse&&/ป่า/.test(f.landUse)?"#b91c1c":(f.landUse&&/เกษตร|ส\.ป\.ก/.test(f.landUse)?"#ea580c":"#e11d1d");
     const popupHtml=()=>{
       const distFromSel=selCoord?hav(selCoord.lat,selCoord.lng,coord.lat,coord.lng):null;
       const distInfo=distFromSel!==null
         ?`ห่าง ${distFromSel.toFixed(1)} กม. (${distFromSel<=nearKm?`ใกล้ ≤${nearKm} กม.`:(distFromSel<=farKm?`ไกล ${nearKm}-${farKm} กม.`:`นอกระยะ ${farKm} กม.`)}จาก${selArea.label})`:"";
       const navUrl=googleMapsNavUrl(coord.lat,coord.lng,S.mePos);
-      return `<b>🔥 จุดความร้อน (VIIRS · ≤24 ชม. · ${esc(SCOPE_LABEL)})</b><br>`+
+      const luBadge=f.landUse?`<br><small>ประเภทพื้นที่: <b>${esc(f.landUse)}</b></small>`:"";
+      return `<b>🔥 จุดความร้อน (${esc(fireSourceLabel(f.source))} · ≤24 ชม.)</b><br>`+
         (distInfo?`<small><b>${esc(distInfo)}</b></small><br>`:"")+
-        `<small>Lat: <b>${coord.lat.toFixed(5)}°</b> · Lng: <b>${coord.lng.toFixed(5)}°</b></small><br>`+
-        `<small>พิกเซลดาวเทียมราว 375 ม. (ไม่ใช่ขนาดพื้นที่เผาไหม้)</small><br>`+
-        `<small>พื้นที่/ใกล้เคียง: <b>${esc(firePlaceText(f))}</b></small><br>`+
+        `<small>Lat: <b>${coord.lat.toFixed(5)}°</b> · Lng: <b>${coord.lng.toFixed(5)}°</b></small>`+
+        luBadge+
+        `<br><small>พื้นที่/ใกล้เคียง: <b>${esc(firePlaceText(f))}</b></small><br>`+
         `<small>${esc(f.date)} ${esc(f.t)} UTC · ${esc(fmtAge(f.ageHours))} · <b>${esc(satShortLabel(f.sat))}</b> · ความเชื่อมั่น ${fireStrength(f)}${f.frp>0?` · FRP ${f.frp} MW`:""}</small>`+
         (navUrl?`<div style="margin-top:6px"><a href="${esc(navUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:5px 10px;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:12px;text-decoration:none">🧭 นำทาง Google Maps</a></div>`:"");
     };
-    const mk=L.circleMarker([coord.lat,coord.lng],{radius:fresh?5.5:4.5,color:"#fff",weight:1,fillColor:"#e11d1d",fillOpacity:.95})
+    const mk=L.circleMarker([coord.lat,coord.lng],{radius:fresh?5.5:4.5,color:"#fff",weight:1,fillColor:fillHex,fillOpacity:.95})
       .bindPopup(popupHtml).addTo(fireL);
     mk.on("popupopen",()=>{
       if(!placeNeedsAsync(f)) return;
@@ -881,13 +932,22 @@ function buildAirUrls(){
   urls.push("https://corsproxy.io/?url="+encodeURIComponent(AIR),"https://api.allorigins.win/raw?url="+encodeURIComponent(AIR));
   return [...new Set(urls)];
 }
-async function getJSON(u,ms=10000){
+async function getJSON(u,ms=10000,opts={}){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   try{
-    const r=await fetch(withCacheBust(u),{signal:c.signal,cache:"no-store"});
+    const r=await fetch(withCacheBust(u),Object.assign({signal:c.signal,cache:"no-store"},opts));
     if(!r.ok)throw new Error(r.status);
     return await r.json();
   }finally{clearTimeout(t)}
+}
+
+/* แปลงค่ามลพิษแต่ละชนิดจาก AQILast โดยตัดค่าผิดปกติ/เซนเซอร์ปิดปรับปรุง (-1, -999, ว่าง) */
+function parsePollutant(obj,maxVal=10000,decimals=1){
+  if(!obj||obj.value===undefined||obj.value===null||obj.value==="") return null;
+  const v=+obj.value;
+  if(!isFinite(v)||v<0||v>maxVal) return null;
+  const f=Math.pow(10,decimals);
+  return Math.round(v*f)/f;
 }
 
 async function fetchAir(runId){
@@ -898,14 +958,24 @@ async function fetchAir(runId){
   if(!j) throw new Error("air4thai");
   const parsed=j.stations.map(s=>{
     if(!s||typeof s!=="object") return null;
-    const p=s.AQILast&&s.AQILast.PM25;
+    const last=s.AQILast||{};
+    const pm=parsePollutant(last.PM25,2000,1);
     const coord=sanitizeCoord(s.lat,s.long);
-    const pm=p!==undefined&&p!==null&&p.value!==""?+p.value:NaN;
-    if(!coord||!isFinite(pm)||pm<0||pm>2000) return null;
-    const timeStr=s.AQILast?`${s.AQILast.date||""} ${s.AQILast.time||""}`.trim():"";
+    if(!coord||pm===null) return null;
+    const timeStr=`${last.date||""} ${last.time||""}`.trim();
     const ts=parseStationTime(timeStr);
-    const aqiRaw=s.AQILast&&s.AQILast.AQI?+s.AQILast.AQI.aqi:NaN;
-    return {name:String(s.nameTH||s.areaTH||s.stationID||"สถานีตรวจวัด"),lat:coord.lat,lng:coord.lng,pm:Math.round(pm*10)/10,aqi:isFinite(aqiRaw)?aqiRaw:NaN,time:timeStr,ts};
+    const aqiRaw=last.AQI?+last.AQI.aqi:NaN;
+    return {
+      name:String(s.nameTH||s.areaTH||s.stationID||"สถานีตรวจวัด"),
+      lat:coord.lat,lng:coord.lng,pm,
+      pm10:parsePollutant(last.PM10,5000,1),
+      o3:parsePollutant(last.O3,2000,1),
+      no2:parsePollutant(last.NO2,2000,1),
+      co:parsePollutant(last.CO,500,2),
+      so2:parsePollutant(last.SO2,2000,1),
+      aqi:isFinite(aqiRaw)&&aqiRaw>=0?aqiRaw:NaN,
+      time:timeStr,ts
+    };
   }).filter(Boolean);
   if(!parsed.length) throw new Error("empty");
   if(runId!==activeRunId) return "stale_run";
@@ -935,6 +1005,12 @@ function prioritizedAreasForRequest(){
   const me=all.filter(a=>String(a.id)===ME_ID&&String(a.id)!==focusId);
   const rest=all.filter(a=>String(a.id)!==focusId&&String(a.id)!==ME_ID);
   return [...focus,...me,...rest];
+}
+
+function parseBangkokIsoMs(isoStr){
+  const m=String(isoStr||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if(!m) return null;
+  return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],0)-7*3600000;
 }
 
 async function fetchModelAndWind(runId){
@@ -984,8 +1060,10 @@ async function fetchModelAndWind(runId){
           const endIdx=curIdx>=0?Math.min(times.length,curIdx+25):times.length;
           const pts=[];
           for(let j=startIdx;j<endIdx;j++){
-            const v=vals[j];
-            if(typeof v==="number"&&isFinite(v)&&v>=0) pts.push({t:String(times[j]||""),v:Math.round(v*10)/10,isForecast:curIdx>=0&&j>curIdx});
+            const v=vals[j], ts=parseBangkokIsoMs(times[j]);
+            if(typeof v==="number"&&isFinite(v)&&v>=0&&ts!==null){
+              pts.push({t:String(times[j]||""),ms:ts,v:Math.round(v*10)/10,isForecast:curIdx>=0&&j>curIdx});
+            }
           }
           if(pts.length>=2){anyValid=true;areaOk=true;ser[aid]=pts}
         }
@@ -1014,6 +1092,7 @@ async function fetchModelAndWind(runId){
   return "ok";
 }
 
+/* ---------- ดึงและผสานจุดความร้อนจาก NASA FIRMS + GISTDA API ---------- */
 const FIRMS_PRIMARY=["VIIRS_NOAA20_NRT","VIIRS_NOAA21_NRT"];
 const FIRMS_FALLBACK=["VIIRS_SNPP_NRT"];
 function parseFirmsCsvStrict(txt,source){
@@ -1040,8 +1119,8 @@ function parseFirmsCsvStrict(txt,source){
     const ageHours=parseFirmsUtcAgeHours(acqDate,acqTime);
     if(ageHours===null||ageHours>CFG.maxFireAgeHours) continue;
     const frpRaw=iFrp>=0?+c[iFrp]:0;
-    items.push({lat:coord.lat,lng:coord.lng,conf,date:acqDate,t:acqTime,ageHours,sat:source,prio:SAT_PRIORITY[source]||9,
-      frp:isFinite(frpRaw)&&frpRaw>0&&frpRaw<100000?Math.round(frpRaw*10)/10:0});
+    items.push({lat:coord.lat,lng:coord.lng,conf,date:acqDate,t:acqTime,ageHours,sat:source,source:"nasa",prio:SAT_PRIORITY[source]||9,
+      frp:isFinite(frpRaw)&&frpRaw>0&&frpRaw<100000?Math.round(frpRaw*10)/10:0,landUse:"",gistdaPlace:""});
   }
   return {ok:true,empty:items.length===0,items};
 }
@@ -1057,32 +1136,172 @@ async function fetchSingleFirms(source,key,ms=14000){
   }finally{clearTimeout(timer)}
 }
 
-async function fetchFire(runId){
-  const hasProxy=Boolean(getProxyPrefix());
-  if(!S.set.key&&!hasProxy) return "nokey";
-  const keyParam=S.set.key||"PROXY_MANAGED";
-  const primaryRes=await Promise.allSettled(FIRMS_PRIMARY.map(src=>fetchSingleFirms(src,keyParam,14000)));
-  const validPrimary=primaryRes.filter(r=>r.status==="fulfilled"&&r.value&&r.value.ok).map(r=>r.value);
-  let validFallback=[];
-  try{
-    const fbRes=await Promise.allSettled(FIRMS_FALLBACK.map(src=>fetchSingleFirms(src,keyParam,10000)));
-    validFallback=fbRes.filter(r=>r.status==="fulfilled"&&r.value&&r.value.ok).map(r=>r.value);
-  }catch{}
-  const validAll=[...validPrimary,...validFallback];
-  if(!validAll.length){
-    const firstErr=primaryRes.find(r=>r.status==="rejected");
-    throw firstErr?firstErr.reason:new Error("firms_invalid_or_failed");
+/* แปลงเวลาและฟิลด์ข้อมูลจาก GISTDA Hotspot API (รองรับทั้ง GeoJSON FeatureCollection และ JSON Array) */
+function parseGistdaDateTime(p){
+  const isoRaw=p.acq_datetime||p.datetime||p.hotspot_date||p.date_time||p.timestamp||"";
+  if(isoRaw){
+    const s=String(isoRaw).trim();
+    const m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s](\d{1,2}):(\d{1,2})/);
+    if(m){
+      const y=+m[1]>2400?+m[1]-543:+m[1];
+      const hasOffset=/[Zz]|[+-]\d{2}:?\d{2}$/.test(s);
+      const utcMs=hasOffset?Date.parse(s):(Date.UTC(y,+m[2]-1,+m[3],+m[4],+m[5],0)-7*3600000);
+      if(isFinite(utcMs)&&!isFutureTimestamp(utcMs)){
+        const dObj=new Date(utcMs);
+        const acqDate=dObj.toISOString().slice(0,10);
+        const acqTime=String(dObj.getUTCHours()).padStart(2,"0")+String(dObj.getUTCMinutes()).padStart(2,"0");
+        const ageHours=Math.max(0,Math.round(((Date.now()-utcMs)/3600000)*10)/10);
+        return {acqDate,acqTime,ageHours};
+      }
+    }
   }
-  const merged=validAll.flatMap(v=>v.items).sort((a,b)=>(a.prio-b.prio)||(a.ageHours-b.ageHours));
+  const dPart=String(p.acq_date||p.date||"").trim();
+  const tPart=String(p.acq_time||p.time||"").trim().replace(":","");
+  if(dPart&&tPart){
+    const ageHours=parseFirmsUtcAgeHours(dPart,tPart);
+    if(ageHours!==null) return {acqDate:dPart,acqTime:tPart.padStart(4,"0"),ageHours};
+  }
+  return null;
+}
+
+function normalizeGistdaPayload(raw){
+  let rows=[];
+  if(Array.isArray(raw)) rows=raw;
+  else if(raw&&Array.isArray(raw.features)) rows=raw.features;
+  else if(raw&&Array.isArray(raw.data)) rows=raw.data;
+  else if(raw&&Array.isArray(raw.results)) rows=raw.results;
+  else if(raw&&raw.data&&Array.isArray(raw.data.features)) rows=raw.data.features;
+  else throw new Error("gistda_unexpected_format");
+
+  const items=[];
+  for(const row of rows){
+    if(!row||typeof row!=="object") continue;
+    const props=(row.properties&&typeof row.properties==="object")?row.properties:row;
+    const geom=(row.geometry&&Array.isArray(row.geometry.coordinates))?row.geometry.coordinates:null;
+    const latRaw=props.latitude!==undefined?props.latitude:(props.lat!==undefined?props.lat:(geom?geom[1]:null));
+    const lngRaw=props.longitude!==undefined?props.longitude:(props.lon!==undefined?props.lon:(props.lng!==undefined?props.lng:(geom?geom[0]:null)));
+    const coord=sanitizeCoord(latRaw,lngRaw);
+    if(!coord) continue;
+
+    const dt=parseGistdaDateTime(props);
+    if(!dt||dt.ageHours>CFG.maxFireAgeHours) continue;
+
+    const confRaw=String(props.confidence||props.conf||"").trim().toLowerCase();
+    if(confRaw==="l"||confRaw==="low") continue;
+
+    const satRaw=String(props.satellite||props.instrument||props.sensor||"").toUpperCase();
+    const sat=satRaw.includes("NOAA-21")||satRaw.includes("NOAA21")?"VIIRS_NOAA21_NRT"
+      :(satRaw.includes("SNPP")||satRaw.includes("NPP")?"VIIRS_SNPP_NRT"
+      :(satRaw.includes("NOAA-20")||satRaw.includes("NOAA20")?"VIIRS_NOAA20_NRT":"GISTDA_VIIRS"));
+
+    const luRaw=String(
+      props.lu_name||props.lu_th||props.landuse||props.land_use||
+      props.forest_type||props.area_type||props.zone_name||props.f_type||""
+    ).trim();
+
+    const placeParts=[
+      props.village||props.moo_name||props.ban_name||props.vill_tn,
+      props.tambon||props.subdistrict||props.tam_name||props.tb_tn||props.tambon_t,
+      props.amphoe||props.district||props.amp_name||props.ap_tn||props.amphoe_t,
+      props.province||props.prov_name||props.pv_tn||props.prov_t
+    ].map(x=>String(x||"").trim()).filter(Boolean);
+    const gistdaPlace=placeParts.length?placeParts.join(" · "):"";
+    const frpRaw=+(props.frp||props.FRP||0);
+
+    items.push({
+      lat:coord.lat,lng:coord.lng,
+      conf:confRaw==="h"||confRaw==="high"?"h":"n",
+      date:dt.acqDate,t:dt.acqTime,ageHours:dt.ageHours,
+      sat,source:"gistda",prio:SAT_PRIORITY[sat]||2,
+      frp:isFinite(frpRaw)&&frpRaw>0&&frpRaw<100000?Math.round(frpRaw*10)/10:0,
+      landUse:luRaw,gistdaPlace
+    });
+  }
+  return {ok:true,empty:items.length===0,items};
+}
+
+async function fetchGistdaHotspots(gKey,ms=14000){
+  const endpoints=[
+    "https://api-gateway.gistda.or.th/api/2.0/resources/features/viirs/1day?limit=5000&ct=thailand",
+    "https://api-gateway.gistda.or.th/api/2.0/resources/features/viirs/1day?limit=5000",
+    "https://api-gateway.gistda.or.th/api/2.0/resources/features/hotspot/viirs/1day?limit=5000"
+  ];
+  let lastErr=new Error("gistda_failed");
+  for(const ep of endpoints){
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+    try{
+      const pfx=getProxyPrefix();
+      const targetWithKey=(pfx&&gKey)?`${ep}&apikey=${encodeURIComponent(gKey)}`:ep;
+      const reqUrl=withCacheBust(applyProxyPrefix(targetWithKey)||ep);
+      const headers=(pfx||!gKey)?{}:{"apikey":gKey};
+      const r=await fetch(reqUrl,{signal:ctrl.signal,cache:"no-store",headers});
+      if(!r.ok) throw new Error("gistda:"+r.status);
+      const json=await r.json();
+      return normalizeGistdaPayload(json);
+    }catch(e){lastErr=e}
+    finally{clearTimeout(timer)}
+  }
+  throw lastErr;
+}
+
+async function fetchFire(runId){
+  const hasNasa=Boolean(S.set.key||getProxyPrefix());
+  const hasGistda=Boolean(S.set.gistdaKey||getProxyPrefix());
+  if(!hasNasa&&!hasGistda) return "nokey";
+
+  const tasks=[];
+  if(hasNasa){
+    const keyParam=S.set.key||"PROXY_MANAGED";
+    tasks.push((async()=>{
+      const primaryRes=await Promise.allSettled(FIRMS_PRIMARY.map(src=>fetchSingleFirms(src,keyParam,14000)));
+      const validPrimary=primaryRes.filter(r=>r.status==="fulfilled"&&r.value&&r.value.ok).map(r=>r.value);
+      let validFallback=[];
+      try{
+        const fbRes=await Promise.allSettled(FIRMS_FALLBACK.map(src=>fetchSingleFirms(src,keyParam,10000)));
+        validFallback=fbRes.filter(r=>r.status==="fulfilled"&&r.value&&r.value.ok).map(r=>r.value);
+      }catch{}
+      const validAll=[...validPrimary,...validFallback];
+      if(!validAll.length){
+        const firstErr=primaryRes.find(r=>r.status==="rejected");
+        throw firstErr?firstErr.reason:new Error("firms_failed");
+      }
+      return validAll.flatMap(v=>v.items);
+    })());
+  }
+  if(hasGistda){
+    tasks.push(fetchGistdaHotspots(S.set.gistdaKey||"",14000).then(r=>r.items));
+  }
+
+  const settled=await Promise.allSettled(tasks);
+  const okItems=settled.filter(r=>r.status==="fulfilled").flatMap(r=>r.value);
+  if(settled.every(r=>r.status==="rejected")){
+    const firstErr=settled.find(r=>r.status==="rejected");
+    throw firstErr?firstErr.reason:new Error("all_fire_sources_failed");
+  }
+
+  /* จัดเรียงตามความสำคัญของดาวเทียมและอายุข้อมูล แล้วผสาน/ยุบรวมจุดซ้ำ (ระยะ < 0.8 กม. และเวลาห่าง <= 1.5 ชม.) */
+  const merged=okItems.sort((a,b)=>(a.prio-b.prio)||(a.ageHours-b.ageHours));
   const seen=new Map(),deduped=[];
   for(const f of merged){
-    const gi=Math.floor(f.lat*150),gj=Math.floor(f.lng*150);
-    let dup=false;
-    for(let di=-1;di<=1&&!dup;di++)for(let dj=-1;dj<=1&&!dup;dj++){
+    const gi=Math.floor(f.lat*120),gj=Math.floor(f.lng*120);
+    let match=null;
+    for(let di=-1;di<=1&&!match;di++)for(let dj=-1;dj<=1&&!match;dj++){
       const list=seen.get((gi+di)+","+(gj+dj));
-      if(list&&list.some(ex=>hav(ex.lat,ex.lng,f.lat,f.lng)<0.6&&Math.abs(ex.ageHours-f.ageHours)<=1.5)) dup=true;
+      if(list){
+        match=list.find(ex=>hav(ex.lat,ex.lng,f.lat,f.lng)<0.8&&Math.abs(ex.ageHours-f.ageHours)<=1.5)||null;
+      }
     }
-    if(!dup){deduped.push(f);const k=gi+","+gj;(seen.get(k)||seen.set(k,[]).get(k)).push(f)}
+    if(match){
+      if(match.source!==f.source) match.source="both";
+      if(!match.landUse&&f.landUse) match.landUse=f.landUse;
+      if(!match.gistdaPlace&&f.gistdaPlace) match.gistdaPlace=f.gistdaPlace;
+      if((!match.frp||match.frp<=0)&&f.frp>0) match.frp=f.frp;
+      if(f.conf==="h") match.conf="h";
+    }else{
+      deduped.push(f);
+      const k=gi+","+gj;
+      (seen.get(k)||seen.set(k,[]).get(k)).push(f);
+    }
   }
   if(runId!==activeRunId) return "stale_run";
   const now=new Date(), nowMs=now.getTime();
@@ -1094,7 +1313,7 @@ async function fetchFire(runId){
   S.st.lastOkBySource.fire=now;
   activeAreas().forEach(a=>markAreaSourceOk(a.id,"fire",nowMs));
   store("ag.fires_last",{ts:nowMs,mode,emptySnapshot:deduped.length===0,list:deduped.slice(0,2500)});
-  return "ok";
+  return settled.some(r=>r.status==="rejected")?"partial":"ok";
 }
 
 function recomputeOverallLastOkTime(){
@@ -1112,7 +1331,7 @@ async function refresh(manual){
       S.st.scanning=true;
       S.st.offline=!navigator.onLine;
       S.st.air=S.st.offline?"ออฟไลน์อยู่ · แผนที่และข้อมูลสดอาจใช้ไม่ได้ กำลังตรวจแคชสถานี…":"กำลังสแกนค่าฝุ่น…";
-      S.st.fire=S.st.offline?"ออฟไลน์อยู่ · ไม่สามารถสแกนจุดความร้อนสดได้":((S.set.key||getProxyPrefix())?`กำลังสแกนจุดความร้อน NOAA-20 / NOAA-21 เฉพาะ${SCOPE_LABEL}…`:"ยังไม่ได้ใส่ NASA FIRMS MAP_KEY หรือ Worker URL ในตั้งค่า");
+      S.st.fire=S.st.offline?"ออฟไลน์อยู่ · ไม่สามารถสแกนจุดความร้อนสดได้":(hasFireConfigured()?`กำลังสแกนจุดความร้อน NASA / GISTDA (${SCOPE_LABEL})…`:"ยังไม่ได้ตั้งค่า Proxy หรือ API Key ในตั้งค่า");
       if(runId===activeRunId) renderSheet(true);
 
       const [a,f,mw]=await Promise.allSettled([fetchAir(runId),fetchFire(runId),fetchModelAndWind(runId)]);
@@ -1142,10 +1361,12 @@ async function refresh(manual){
       if(S.st.fireErr){
         S.fireFromCache=true;
         S.st.fire=S.st.offline
-          ?(S.fires.length?"ออฟไลน์อยู่ · แสดงจุดความร้อนเดิมที่เคยโหลดไว้ (แผนที่และข้อมูลสดอาจใช้ไม่ได้ · ไม่ใช้ยิงแจ้งเตือน)":"ออฟไลน์อยู่ · ไม่สามารถสแกนจุดความร้อนสดได้")
-          :(S.fires.length?"ดึงจุดความร้อนรอบล่าสุดไม่สำเร็จ · แสดงข้อมูลจุดความร้อนเดิมที่เก็บไว้ (ไม่ใช้ยิงแจ้งเตือน)":"โหลดจุดความร้อนไม่สำเร็จหรือรูปแบบข้อมูลผิดพลาด ตรวจสอบ MAP_KEY / Proxy หรือการเชื่อมต่อ");
+          ?(S.fires.length?"ออฟไลน์อยู่ · แสดงจุดความร้อนเดิมที่เคยโหลดไว้ (แผนที่และข้อมูลสดอาจใช้ไม่ได้ · ไม่ใช้แจ้งเตือน)":"ออฟไลน์อยู่ · ไม่สามารถสแกนจุดความร้อนสดได้")
+          :(S.fires.length?"ดึงจุดความร้อนรอบล่าสุดไม่สำเร็จ · แสดงข้อมูลจุดความร้อนเดิมที่เก็บไว้ (ไม่ใช้แจ้งเตือน)":"โหลดจุดความร้อนไม่สำเร็จ ตรวจสอบ Worker URL หรือเครือข่าย");
       }else if(f.value==="nokey"){
-        S.st.fire="ยังไม่ได้ใส่ NASA FIRMS MAP_KEY หรือ Worker URL ในตั้งค่า";
+        S.st.fire="ยังไม่ได้ตั้งค่า Proxy / Worker URL หรือ API Key ในตั้งค่า";
+      }else if(f.value==="partial"){
+        S.st.fire="ดึงจุดความร้อนสำเร็จบางแหล่ง (อีกแหล่งเชื่อมต่อไม่สำเร็จ)";
       }else S.st.fire="";
 
       recomputeOverallLastOkTime();
@@ -1187,21 +1408,36 @@ function drawTrendChart(areaId){
   const padL=30,padR=10,padT=12,padB=18;
   const plotW=Math.max(40,w-padL-padR), plotH=Math.max(30,h-padT-padB);
   const maxVal=Math.max(50,...pts.map(p=>p.v))*1.12;
-  const xAt=i=>padL+(i/(pts.length-1))*plotW;
+  const hasRealMs=pts.every(p=>typeof p.ms==="number"&&isFinite(p.ms));
+  const minMs=hasRealMs?pts[0].ms:0;
+  const spanMs=hasRealMs?Math.max(3600000,pts[pts.length-1].ms-minMs):1;
+  const xAt=i=>hasRealMs?padL+((pts[i].ms-minMs)/spanMs)*plotW:padL+(i/(pts.length-1))*plotW;
   const yAt=v=>padT+plotH-(Math.min(maxVal,Math.max(0,v))/maxVal)*plotH;
   const yThr=yAt(37.5);
   ctx.save();ctx.strokeStyle="rgba(234,179,8,.55)";ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(padL,yThr);ctx.lineTo(padL+plotW,yThr);ctx.stroke();ctx.restore();
   ctx.fillStyle=muted;ctx.font="10px sans-serif";ctx.textAlign="right";
   ctx.fillText(Math.round(maxVal)+"",padL-5,padT+8);ctx.fillText("0",padL-5,padT+plotH);
+
   const firstFc=pts.findIndex(p=>p.isForecast);
   const histEnd=firstFc<0?pts.length-1:Math.max(0,firstFc-1);
+  const GAP_LIMIT_MS=5400000;
+
   ctx.strokeStyle="#4f46e5";ctx.lineWidth=2.2;ctx.beginPath();
-  for(let i=0;i<=histEnd;i++){const x=xAt(i),y=yAt(pts[i].v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+  for(let i=0;i<=histEnd;i++){
+    const x=xAt(i),y=yAt(pts[i].v);
+    const isGap=i>0&&hasRealMs&&(pts[i].ms-pts[i-1].ms)>GAP_LIMIT_MS;
+    if(i===0||isGap)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
   ctx.stroke();
+
   if(firstFc>=0){
     ctx.save();ctx.strokeStyle="#06b6d4";ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();
-    for(let i=histEnd;i<pts.length;i++){const x=xAt(i),y=yAt(pts[i].v);if(i===histEnd)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+    for(let i=histEnd;i<pts.length;i++){
+      const x=xAt(i),y=yAt(pts[i].v);
+      const isGap=i>histEnd&&hasRealMs&&(pts[i].ms-pts[i-1].ms)>GAP_LIMIT_MS;
+      if(i===histEnd||isGap)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
     ctx.stroke();ctx.restore();
     const nx=xAt(histEnd);
     ctx.fillStyle=muted;ctx.textAlign="center";ctx.fillText("ปัจจุบัน",nx,h-4);
@@ -1271,15 +1507,16 @@ function checkAlerts(){
       notify(`${a.id}|pm|L${lvlIdx(e.pm)}|${d}`,"🌫️",`PM2.5 สูง: ${a.label}`,`${e.pm} µg/m³ (${lvl(e.pm).n}) จากสถานี ${e.st.name} ห่าง ${e.sd.toFixed(1)} กม.`);
     }
     const fireOkDate=getAreaSourceLastOk(a.id,"fire");
-    const fireFreshForAlert=!S.st.fireErr&&!S.fireFromCache&&(S.set.key||getProxyPrefix())&&fireOkDate&&((Date.now()-fireOkDate.getTime())/60000)<CFG.staleWarnMinutes;
+    const fireFreshForAlert=!S.st.fireErr&&!S.fireFromCache&&hasFireConfigured()&&fireOkDate&&((Date.now()-fireOkDate.getTime())/60000)<CFG.staleWarnMinutes;
     if(fireFreshForAlert){
       const recent=e.nearFires.filter(x=>x.f.ageHours<=CFG.alertFireAgeHours);
       if(recent.length){
         const nearest=recent[0], aligned=recent.filter(x=>x.alignedRough).length, urgent=aligned>0;
         const bucket=recent.length>=10?"10":(recent.length>=3?"3":"1");
+        const luTxt=nearest.f.landUse?` [${nearest.f.landUse}]`:"";
         notify(`${a.id}|fire|${urgent?"U":"N"}${bucket}|${d}`,"🔥",
           `${urgent?"เร่งด่วน · ":""}พบจุดความร้อนใกล้พื้นที่: ${a.label}`,
-          `${recent.length} จุดใน ≤${e.nearKm} กม. (ภายใน ${CFG.alertFireAgeHours} ชม.)${urgent?` · ลมที่พื้นที่พัดไปทางแนวนี้ ${aligned} จุด (คร่าวๆ)`:""} · ใกล้สุด ${nearest.d.toFixed(1)} กม. · ${firePlaceText(nearest.f)} · ${fmtAge(nearest.f.ageHours)} · Lat ${nearest.f.lat.toFixed(5)}, Lng ${nearest.f.lng.toFixed(5)}`);
+          `${recent.length} จุดใน ≤${e.nearKm} กม. (ภายใน ${CFG.alertFireAgeHours} ชม.)${urgent?` · ลมที่พื้นที่พัดไปทางแนวนี้ ${aligned} จุด (คร่าวๆ)`:""} · ใกล้สุด ${nearest.d.toFixed(1)} กม.${luTxt} · ${firePlaceText(nearest.f)} · ${fmtAge(nearest.f.ageHours)} · Lat ${nearest.f.lat.toFixed(5)}, Lng ${nearest.f.lng.toFixed(5)}`);
       }
     }
   });
@@ -1300,7 +1537,7 @@ function sourceAgeMinutes(srcDate){
 }
 function getStaleMinutesForArea(a){
   const e=a?evalArea(a):null;
-  const needFire=Boolean(S.set.key||getProxyPrefix());
+  const needFire=hasFireConfigured();
   const relevantDates=[];
   if(e&&e.src==="station") relevantDates.push(getAreaSourceLastOk(a&&a.id,"air"));
   else relevantDates.push(getAreaSourceLastOk(a&&a.id,"mw"));
@@ -1323,7 +1560,7 @@ function renderFreshnessBanner(a){
   const failParts=[];
   const areaMwErr=a?isAreaMwFailed(a.id):S.st.mwErr;
   if(S.st.airErr&&!(a&&eHasStation(a))) failParts.push("สถานี PM2.5");
-  if((S.set.key||getProxyPrefix())&&(S.st.fireErr||S.fireFromCache)) failParts.push("จุดความร้อน (ใช้ข้อมูลเดิมที่เก็บไว้ · ไม่ใช้แจ้งเตือนสด)");
+  if(hasFireConfigured()&&(S.st.fireErr||S.fireFromCache)) failParts.push("จุดความร้อน (ใช้ข้อมูลเดิมที่เก็บไว้ · ไม่ใช้แจ้งเตือนสด)");
   if(areaMwErr) failParts.push(`ลม/แบบจำลองของพื้นที่ ${a?a.label:""} โหลดไม่สำเร็จ`);
   if(failParts.length){
     return `<div class="warn-banner partial">ℹ️ <div><b>สถานะการอัปเดต:</b> ${esc(failParts.join(" · "))}</div></div>`;
@@ -1344,20 +1581,34 @@ function computeSheetSig(a){
   const e=evalArea(a), topFire=e.fires[0], serPts=S.series[String(a.id)]||[];
   const areaOk=S.areaLastOk[String(a.id)]||{};
   const mwSt=S.areaMwStatus[String(a.id)]||{};
+  const stExtra=e.st?`${e.st.pm10}|${e.st.o3}|${e.st.no2}|${e.st.co}|${e.st.so2}`:"";
   return [a.id,a.label,a.lat.toFixed(5),a.lng.toFixed(5),
     S.mePos?`${S.mePos.lat.toFixed(5)},${S.mePos.lng.toFixed(5)},${Math.round(S.mePos.acc||50)}`:"",
-    e.src,e.pm,e.comparePm,e.st?e.st.name:"",e.st?e.st.time:"",e.sd.toFixed(1),
+    e.src,e.pm,e.comparePm,e.st?e.st.name:"",e.st?e.st.time:"",stExtra,e.sd.toFixed(1),
     areaOk.air||0,areaOk.fire||0,areaOk.mw||0,mwSt.ok===false?"0":"1",
     e.areaFreshMode,e.fires.length,e.nearFires.length,e.farFires.length,e.alignedNearFires.length,
-    topFire?`${topFire.f.lat.toFixed(5)},${topFire.f.lng.toFixed(5)},${topFire.f.date}${topFire.f.t}`:"",
+    topFire?`${topFire.f.lat.toFixed(5)},${topFire.f.lng.toFixed(5)},${topFire.f.date}${topFire.f.t},${topFire.f.source},${topFire.f.landUse}`:"",
     e.w?`${e.w.speed}|${e.w.deg}`:"",serPts.length,
     S.st.scanning?"1":"0",staleBucket,S.st.air,S.st.fire,S.st.airErr?"1":"0",S.st.fireErr?"1":"0",S.fireFromCache?"1":"0",
-    S.st.offline?"1":"0",e.nearKm,e.farKm,S.set.key?"1":"0",S.set.realtimeMin,
+    S.st.offline?"1":"0",e.nearKm,e.farKm,S.set.key?"1":"0",S.set.gistdaKey?"1":"0",S.set.proxy?"1":"0",S.set.realtimeMin,
     Math.floor(Date.now()/60000)].join("~");
 }
 
+function renderPollutantsStrip(st){
+  if(!st) return "";
+  const items=[
+    st.pm10!=null?{k:"PM10",v:st.pm10,u:"µg/m³"}:null,
+    st.o3!=null?{k:"O₃",v:st.o3,u:"ppb"}:null,
+    st.no2!=null?{k:"NO₂",v:st.no2,u:"ppb"}:null,
+    st.co!=null?{k:"CO",v:st.co,u:"ppm"}:null,
+    st.so2!=null?{k:"SO₂",v:st.so2,u:"ppb"}:null
+  ].filter(Boolean);
+  if(!items.length) return "";
+  return `<div class="poll-grid" aria-label="ค่ามลพิษร่วมจากสถานีตรวจวัด">${items.map(it=>`<div class="poll-item"><small>${it.k}</small><b>${it.v}</b><span>${it.u}</span></div>`).join("")}</div>`;
+}
+
 function renderFireDetails(e){
-  const hasFire=Boolean(S.set.key||getProxyPrefix())&&Boolean(S.fires.length||S.hasFireSnapshot);
+  const hasFire=hasFireConfigured()&&Boolean(S.fires.length||S.hasFireSnapshot);
   if(!hasFire||!e.fires.length) return "";
   const modeTag=e.areaFreshMode==="history24h"
     ?`ย้อนหลัง ≤24 ชม. ในระยะ ≤${e.farKm} กม. (ไม่มีจุดใหม่ ≤${CFG.freshFireHours} ชม.)`
@@ -1368,10 +1619,12 @@ function renderFireDetails(e){
     const bandTxt=x.d<=e.nearKm?`ใกล้ (≤${e.nearKm} กม.)`:`ไกล (${e.nearKm}-${e.farKm} กม.)`;
     const windTag=x.alignedRough?" · <b>ลมที่พื้นที่พัดไปทางแนวนี้ (คร่าวๆ)</b>":"";
     const navUrl=googleMapsNavUrl(x.f.lat,x.f.lng,S.mePos);
+    const luTag=x.f.landUse?`<span class="lu-pill ${landUseClass(x.f.landUse)}">${esc(x.f.landUse)}</span> `:"";
+    const srcTag=`<span class="src-badge">${esc(fireSourceLabel(x.f.source))}</span>`;
     return `<div class="fitem">
-      <div class="fitem-top"><span>#${idx+1} · ${esc(bandTxt)} · ห่าง ${x.d.toFixed(1)} กม. · ${esc(fmtAge(x.f.ageHours))}</span></div>
+      <div class="fitem-top"><span>#${idx+1} · ${esc(bandTxt)} · ห่าง ${x.d.toFixed(1)} กม. · ${esc(fmtAge(x.f.ageHours))}</span>${srcTag}</div>
       <div class="fitem-meta">Lat: <span class="fitem-coord">${x.f.lat.toFixed(5)}°</span> · Lng: <span class="fitem-coord">${x.f.lng.toFixed(5)}°</span></div>
-      <div class="fitem-meta">พื้นที่/ใกล้เคียง: <b>${esc(place)}</b>${windTag}</div>
+      <div class="fitem-meta">${luTag}พื้นที่/ใกล้เคียง: <b>${esc(place)}</b>${windTag}</div>
       <div class="fitem-meta">${esc(x.f.date)} ${esc(x.f.t)} UTC · <b>${esc(satShortLabel(x.f.sat))}</b> · ความเชื่อมั่น ${fireStrength(x.f)}${x.f.frp>0?` · FRP ${x.f.frp} MW`:""} · พิกเซล ~375 ม.</div>
       <div class="fitem-acts">
         <button type="button" class="fitem-btn" data-flat="${x.f.lat}" data-flng="${x.f.lng}">ซูมดูบนแผนที่</button>
@@ -1417,7 +1670,7 @@ function renderSheet(force=false){
     const e=evalArea(a), isEst=e.src==="model";
     const scalePm=isEst&&e.comparePm!=null?e.comparePm:e.pm, l=scalePm!=null?lvl(scalePm):null;
     const posLine=a.isMe?`พิกัด GPS จริง (${a.lat.toFixed(5)}, ${a.lng.toFixed(5)} · ±${Math.round(S.mePos?S.mePos.acc||50:0)} ม.) · `:(a.isDefault?`พื้นที่เริ่มต้น (${a.lat.toFixed(4)}, ${a.lng.toFixed(4)}) · `:"");
-    const hasFire=Boolean(S.set.key||getProxyPrefix())&&Boolean(S.fires.length||S.hasFireSnapshot);
+    const hasFire=hasFireConfigured()&&Boolean(S.fires.length||S.hasFireSnapshot);
     const nearCount=hasFire?e.nearFires.length:"--";
     const farBandCount=hasFire?e.farFires.length:"--";
     const alignedCount=hasFire?e.alignedNearFires.length:0;
@@ -1433,7 +1686,7 @@ function renderSheet(force=false){
       ?(e.fires.length
         ?`ในระยะ ≤${e.farKm} กม. รวม ${e.fires.length} จุด · ใกล้สุด ${e.fires[0].d.toFixed(1)} กม. (${fmtAge(e.fires[0].f.ageHours)})${alignedCount?` · ลมพัดมาทางพื้นที่ ${alignedCount} จุด (คร่าวๆ)`:""} · ${SCOPE_LABEL} ${S.fires.length} จุด${oldFireTag}`
         :`ไม่พบในระยะ ${e.farKm} กม. (ไม่ได้แปลว่าไม่มีไฟ) · ${SCOPE_LABEL} ${S.fires.length} จุด${oldFireTag}`)
-      :"ใส่ MAP_KEY หรือ Worker URL ในตั้งค่า";
+      :"ตั้งค่า Proxy URL หรือ API Key ในตั้งค่า";
     const srcBadge=e.src==="station"?`<span class="src-tag">สถานีตรวจวัด</span>`:(e.src==="model"?`<span class="src-tag">ค่าประมาณ (แบบจำลอง)</span>`:"");
     const stAge=e.st&&e.st.ts?fmtAgeFromMs(e.st.ts):"";
     const airFetchDate=getAreaSourceLastOk(a.id,"air");
@@ -1443,6 +1696,7 @@ function renderSheet(force=false){
         ?`${posLine}<b>${l.t}</b><br>สถานี ${esc(e.st.name)} ห่าง ${e.sd.toFixed(1)} กม.${isFinite(e.st.aqi)&&e.st.aqi>=0?` · AQI ${e.st.aqi}`:""} · สถานีวัดเมื่อ ${esc(e.st.time||"ไม่ระบุเวลา")}${stAge?` (${esc(stAge)})`:""}${airFetchAge?` · ดึงข้อมูลสำเร็จ ${esc(airFetchAge)}`:""}`
         :`${posLine}<b>ค่าประมาณจากแบบจำลอง (Open-Meteo CAMS)</b> — ค่าปัจจุบัน ${e.pm} µg/m³${e.m.avg24!=null?` (เทียบเกณฑ์ 24 ชม. ด้วยค่าเฉลี่ยย้อนหลัง ${e.m.avg24} µg/m³ · ระดับ${lvl(e.m.avg24).n})`:""} เพราะไม่มีสถานีที่สดภายใน ${CFG.maxStationKm} กม. · ไม่ใช้ค่าประมาณยิงแจ้งเตือน`)
       :`${posLine}${e.mwAreaErr?"โหลดข้อมูลฝุ่น/แบบจำลองของพื้นที่นี้ไม่สำเร็จ ลองกดสแกนใหม่":"ยังไม่มีข้อมูลฝุ่นของพื้นที่นี้ ลองกดสแกนใหม่"}`;
+    const pollsHtml=e.src==="station"?renderPollutantsStrip(e.st):"";
     body=`<div class="hero">
       <div class="card fcard">
         <div class="sm" style="margin-top:0"><b>จุดความร้อน · ≤24 ชม.</b></div>
@@ -1452,7 +1706,7 @@ function renderSheet(force=false){
       <div class="card pmcard ${isEst?"est-card":""} ${l&&l.dk?"dark":""}" style="background:${l?l.c:"var(--soft)"};${l?"":"color:var(--muted);text-shadow:none"}">
         <div class="big">${e.pm!=null?e.pm:"--"}</div><div class="sm">PM2.5 µg/m³</div><div class="sm"><b>${l?l.n:"ยังไม่มีข้อมูล"}</b></div>${srcBadge}</div>
     </div>
-    ${renderFireDetails(e)}${renderTrendSection(a.id)}${windHtml}
+    ${pollsHtml}${renderFireDetails(e)}${renderTrendSection(a.id)}${windHtml}
     <p class="note">${pmDetail}</p>
     <p class="disc">ข้อมูลดาวเทียมมีดีเลย์ราว 3 ชม. ไม่พบจุดความร้อนไม่ได้แปลว่าไม่มีไฟ ไม่ใช่ข้อมูลทางการ</p>`;
     if(hasFire&&e.fires.length) resolveFirePlaces(e.fires.slice(0,3));
@@ -1516,7 +1770,10 @@ function restartRealtimeTimer(){
 function fillSettings(){
   $("#sRtMin").value=String(S.set.realtimeMin||CFG.realtimeMin);
   $("#sPm").value=S.set.pm; $("#sRad").value=getFarKm();
-  $("#sBrowser").checked=S.set.browser; $("#sKey").value=S.set.key; $("#sProxy").value=S.set.proxy||"";
+  $("#sBrowser").checked=S.set.browser;
+  $("#sKey").value=S.set.key;
+  $("#sGistdaKey").value=S.set.gistdaKey||"";
+  $("#sProxy").value=S.set.proxy||CFG.proxy;
 }
 $("#bSaveSet").onclick=async()=>{
   const pm=parseFloat($("#sPm").value),rad=parseFloat($("#sRad").value),rtMin=parseInt($("#sRtMin").value,10)||CFG.realtimeMin;
@@ -1527,11 +1784,12 @@ $("#bSaveSet").onclick=async()=>{
   S.set.browser=wantB&&"Notification" in window&&Notification.permission==="granted";
   if(wantB&&!S.set.browser) toast("เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน");
   const newKey=$("#sKey").value.trim(),keyChanged=newKey!==S.set.key;S.set.key=newKey;
-  const newProxy=$("#sProxy").value.trim(),proxyChanged=newProxy!==(S.set.proxy||"");S.set.proxy=newProxy;
+  const newGistdaKey=$("#sGistdaKey").value.trim(),gistdaChanged=newGistdaKey!==(S.set.gistdaKey||"");S.set.gistdaKey=newGistdaKey;
+  const newProxy=$("#sProxy").value.trim()||CFG.proxy,proxyChanged=newProxy!==(S.set.proxy||"");S.set.proxy=newProxy;
   store("ag.set",S.set); restartRealtimeTimer(); renderMap(); renderSheet(true);
   const curA=curArea();
   if(curA){centerArea(curA,true);triggerScan2Laps(curA.lat,curA.lng,getFarKm())}
-  if(keyChanged||proxyChanged) refresh(true); else checkAlerts();
+  if(keyChanged||gistdaChanged||proxyChanged) refresh(true); else checkAlerts();
   toast("บันทึกแล้ว");
 };
 
@@ -1564,7 +1822,7 @@ function setupIcons(){
   const defer=window.requestIdleCallback||((fn)=>setTimeout(fn,300));
   defer(()=>{ensurePngIcons().catch(()=>{})});
 }
-const SW_SRC=`const CACHE="thai-airguard-v2";
+const SW_SRC=`const CACHE="thai-airguard-v7";
 const SHELL=["./","./index.html","./manifest.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).catch(()=>{}));self.clients.claim()});
@@ -1914,10 +2172,29 @@ $("#bTheme").onclick=()=>{S.set.theme=S.set.theme==="dark"?"light":"dark";store(
 function syncLay(){
   $("#lBase span").textContent=S.set.base==="sat"?"🗺️ แผนที่ถนน":"🛰️ ดาวเทียม";
   $("#lGibs").setAttribute("aria-pressed",S.set.gibs);
+  const box=$("#gibsDays");
+  if(box){
+    box.hidden=!S.set.gibs;
+    const cur=Number(S.set.gibsDays)||1;
+    box.querySelectorAll("[data-gday]").forEach(b=>b.classList.toggle("on",Number(b.dataset.gday)===cur));
+  }
 }
 $("#lBase").onclick=()=>{S.set.base=S.set.base==="sat"?"road":"sat";store("ag.set",S.set);syncLay();setTiles()};
-$("#lGibs").onclick=()=>{S.set.gibs=!S.set.gibs;store("ag.set",S.set);syncLay();setTiles();if(S.set.gibs)toast("ภาพ NASA เป็นภาพดาวเทียมรายวัน (ของเมื่อวาน) ซูมใกล้มากจะไม่คมชัด")};
-let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("show"),2600)}
+$("#lGibs").onclick=()=>{
+  S.set.gibs=!S.set.gibs;store("ag.set",S.set);syncLay();setTiles();
+  if(S.set.gibs){
+    const n=Number(S.set.gibsDays)||1;
+    toast(`ภาพ NASA NOAA-20 ย้อนหลัง ${n} วัน (${gibsDateStr(n)}) · เลือก 1-3 วันได้หากภาพแหว่ง`);
+  }
+};
+$("#gibsDays").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-gday]");if(!b) return;
+  const n=Number(b.dataset.gday);
+  if(![1,2,3].includes(n)) return;
+  S.set.gibsDays=n;store("ag.set",S.set);syncLay();setTiles();
+  toast(`ภาพ NASA ย้อนหลัง ${n} วัน (${gibsDateStr(n)})`);
+});
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("show"),2800)}
 
 /* ---------- เริ่มทำงาน ---------- */
 const sharedArea=applySharedAreaFromHash();
