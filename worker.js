@@ -38,15 +38,19 @@ export default {
 
     if (targetUrl.hostname.endsWith("gistda.or.th")) {
       const keyFromQuery = targetUrl.searchParams.get("apikey");
-      const finalKey = keyFromQuery || env.GISTDA_KEY || "";
-      if (finalKey) {
-        forwardHeaders.set("apikey", finalKey);
+      const finalKey = (keyFromQuery || env.GISTDA_KEY || "").trim();
+      if (!finalKey) {
+        return new Response(JSON.stringify({ error: "GISTDA_KEY is empty in Worker Secrets" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
       }
+      forwardHeaders.set("apikey", finalKey);
       targetUrl.searchParams.delete("apikey");
     }
 
     if (targetUrl.hostname === "firms.modaps.eosdis.nasa.gov" && env.FIRMS_KEY) {
-      targetUrl.pathname = targetUrl.pathname.replace("PROXY_MANAGED", encodeURIComponent(env.FIRMS_KEY));
+      targetUrl.pathname = targetUrl.pathname.replace("PROXY_MANAGED", encodeURIComponent(env.FIRMS_KEY.trim()));
     }
 
     try {
