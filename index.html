@@ -45,7 +45,7 @@ button{cursor:pointer}
   color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 .ib.ring{animation:ring 1.4s ease-in-out infinite}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
-@media(prefers-reduced-motion:reduce){.ib.ring,.live-dot{animation:none}.page,.top,.layers,.sheet,.exit-full{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.ib.ring,.live-dot{animation:none}.page,.top,.layers,.sheet,.exit-full,.aff-store-page{transition:none!important}}
 
 .layers{position:absolute;z-index:900;right:12px;top:calc(76px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;
   transition:transform .25s,opacity .25s}
@@ -193,6 +193,39 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
   padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .disc{margin-top:10px;font-size:11px;line-height:1.5;color:var(--muted)}
+
+/* ================= แบนเนอร์และเพจรวมสินค้า (Affiliate Store) ================= */
+.aff-banner-wrap{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.aff-promo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;
+  border-radius:14px;background:linear-gradient(90deg,rgba(238,77,45,.12),rgba(249,115,22,.16));
+  border:1px solid rgba(238,77,45,.38);cursor:pointer;transition:transform .15s,background .2s}
+.aff-promo-bar:active{transform:scale(.98)}
+.aff-promo-info{display:flex;align-items:center;gap:8px;min-width:0}
+.aff-promo-tag{background:#ee4d2d;color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;flex:none}
+.aff-promo-text{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aff-promo-btn{background:#ee4d2d;color:#fff;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;flex:none}
+
+.aff-store-page{position:absolute;inset:0;z-index:2200;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility .25s}
+.aff-store-page.open{transform:none;visibility:visible}
+.aff-back-btn{border:0;background:var(--accent);color:#fff;padding:8px 13px;border-radius:10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.aff-back-btn:active{transform:scale(.96)}
+.aff-store-intro{margin-bottom:12px}
+.aff-store-intro h3{margin:0;font-size:16px;color:var(--text)}
+.aff-store-intro p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.aff-filter-bar{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
+.aff-filter-btn{flex:0 0 auto;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:700}
+.aff-filter-btn.active{background:#ee4d2d;color:#fff;border-color:#ee4d2d}
+.aff-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.aff-product-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.aff-product-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:var(--soft);margin-bottom:9px}
+.aff-p-badge{font-size:11px;font-weight:800;color:#ee4d2d;margin-bottom:3px}
+.aff-p-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:5px;line-height:1.35}
+.aff-p-desc{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:12px}
+.aff-p-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--line)}
+.aff-p-price{font-size:14px;font-weight:800;color:#ee4d2d}
+.aff-p-buy{background:#ee4d2d;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:7px 12px;border-radius:9px;white-space:nowrap}
+.aff-bottom-return{text-align:center;margin:22px 0 8px}
 </style>
 </head>
 <body>
@@ -228,6 +261,25 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
   <div class="pickbar" id="pickbar">
     <div id="pickTxt" style="font-size:14px;font-weight:600">แตะบนแผนที่เพื่อปักหมุด</div>
     <div class="row"><button class="btn" id="pickNo">ยกเลิก</button><button class="btn pri" id="pickOk" disabled>ใช้ตำแหน่งนี้</button></div>
+  </div>
+
+  <!-- เพจรวมสินค้าแนะนำ (ดึงข้อมูลจาก products.json) -->
+  <div class="aff-store-page" id="pStore" aria-label="อุปกรณ์ป้องกันฝุ่นและสินค้าแนะนำ">
+    <div class="ph">
+      <button type="button" class="aff-back-btn" id="bCloseStore">← กลับเข้าสู่โปรแกรม</button>
+      <h2 style="text-align:right;font-size:15px">อุปกรณ์แนะนำ</h2>
+    </div>
+    <div class="pb">
+      <div class="aff-store-intro">
+        <h3>อุปกรณ์รับมือฝุ่น PM2.5 และคุณภาพอากาศ</h3>
+        <p>เลือกดูตามหมวดหมู่ กดปุ่ม "ดูบน Shopee" เพื่อตรวจสอบโปรโมชันและรีวิวจากผู้ซื้อจริง</p>
+      </div>
+      <div class="aff-filter-bar" id="affCatFilters"></div>
+      <div class="aff-product-grid" id="affProductGrid"></div>
+      <div class="aff-bottom-return">
+        <button type="button" class="aff-back-btn" id="bCloseStoreBottom">← กลับเข้าสู่โปรแกรม</button>
+      </div>
+    </div>
   </div>
 
   <!-- แจ้งเตือน -->
@@ -463,6 +515,80 @@ if(typeof S.set.proxy!=="string"||!S.set.proxy.trim()) S.set.proxy=CFG.proxy;
 if(typeof S.set.gistdaKey!=="string") S.set.gistdaKey="";
 store("ag.set",S.set); store("ag.sent",S.sent);
 try{localStorage.removeItem("ag.cache")}catch{}
+
+/* ================= ระบบสินค้าแนะนำ (ดึงจาก products.json) ================= */
+let AFF_PRODUCTS = [];
+let affStoreInit = false;
+
+async function loadAffProducts() {
+  try {
+    const res = await fetch(`products.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      AFF_PRODUCTS = data;
+      renderSheet(true);
+    }
+  } catch {}
+}
+
+function renderAffCards(selectedCat = "ทั้งหมด") {
+  const grid = $("#affProductGrid");
+  if (!grid) return;
+  const items = selectedCat === "ทั้งหมด"
+    ? AFF_PRODUCTS
+    : AFF_PRODUCTS.filter(p => p.category === selectedCat);
+
+  grid.innerHTML = items.map(item => `
+    <div class="aff-product-card">
+      <div>
+        <img src="${esc(item.img)}" alt="${esc(item.name)}" loading="lazy" onerror="this.src='https://placehold.co/300x300/eef2ff/4f46e5?text=Product'">
+        <div class="aff-p-badge">${esc(item.badge || "")}</div>
+        <div class="aff-p-title">${esc(item.name)}</div>
+        <div class="aff-p-desc">${esc(item.desc || "")}</div>
+      </div>
+      <div class="aff-p-footer">
+        <span class="aff-p-price">${esc(item.price)}</span>
+        <a href="${esc(item.link)}" target="_blank" rel="sponsored nofollow noopener" class="aff-p-buy">ดูบน Shopee →</a>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".aff-filter-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.cat === selectedCat);
+  });
+}
+
+function openAffStore() {
+  if (!AFF_PRODUCTS.length) return;
+  clearScanVisuals();
+  if (S.fullMap) { S.fullMap = false; $("#app").classList.remove("fullmap"); }
+  if (!affStoreInit) {
+    const cats = ["ทั้งหมด", ...new Set(AFF_PRODUCTS.map(p => p.category).filter(Boolean))];
+    $("#affCatFilters").innerHTML = cats.map(c =>
+      `<button type="button" class="aff-filter-btn" data-cat="${esc(c)}">${esc(c)}</button>`
+    ).join("");
+    renderAffCards("ทั้งหมด");
+    affStoreInit = true;
+  }
+  $("#pStore").classList.add("open");
+  if (location.hash !== "#store") history.pushState({ affStore: true }, "", "#store");
+}
+
+function closeAffStore(fromPop = false) {
+  $("#pStore").classList.remove("open");
+  if (!fromPop && location.hash === "#store") history.back();
+}
+
+$("#affCatFilters").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-cat]");
+  if (b) renderAffCards(b.dataset.cat);
+});
+$("#bCloseStore").onclick = () => closeAffStore(false);
+$("#bCloseStoreBottom").onclick = () => closeAffStore(false);
+window.addEventListener("popstate", () => {
+  if ($("#pStore").classList.contains("open")) closeAffStore(true);
+});
 
 const getRefreshMs=()=>Math.max(3,Number(S.set.realtimeMin)||CFG.realtimeMin)*60*1000;
 const getProxyPrefix=()=>String((S.set.proxy||CFG.proxy||"").trim());
@@ -784,7 +910,7 @@ function focusCoord(lat,lng,zoom=12){
 
 function setFullMap(val){
   const next=typeof val==="boolean"?val:!S.fullMap;
-  if(pages.some(id=>$("#"+id).classList.contains("open"))||picking) return;
+  if(pages.some(id=>$("#"+id).classList.contains("open"))||$("#pStore").classList.contains("open")||picking) return;
   S.fullMap=next;$("#app").classList.toggle("fullmap",S.fullMap);
   setTimeout(()=>{if(hasMap())map.invalidateSize();const a=curArea();if(a)centerArea(a,true)},260);
   toast(S.fullMap?"แผนที่เต็มจอ · ดับเบิลคลิกบนแผนที่อีกครั้งเพื่อย่อกลับ":"ย่อแผนที่ตามขนาดหน้าจอแล้ว");
@@ -794,7 +920,7 @@ $("#bFull").onclick=()=>setFullMap(true);
 
 let lastMapToggle=0,tapPrev=0,tapStart=null;
 function mapDblToggle(target){
-  if(target&&target.closest&&target.closest("button,input,select,a,.leaflet-popup,.leaflet-control,.leaflet-marker-icon,.sheet,.top,.layers,.page,.pickbar,.exit-full")) return;
+  if(target&&target.closest&&target.closest("button,input,select,a,.leaflet-popup,.leaflet-control,.leaflet-marker-icon,.sheet,.top,.layers,.page,.aff-store-page,.pickbar,.exit-full")) return;
   if(picking) return;
   const now=Date.now();
   if(now-lastMapToggle<500) return;
@@ -941,7 +1067,6 @@ async function getJSON(u,ms=10000,opts={}){
   }finally{clearTimeout(t)}
 }
 
-/* แปลงค่ามลพิษแต่ละชนิดจาก AQILast โดยตัดค่าผิดปกติ/เซนเซอร์ปิดปรับปรุง (-1, -999, ว่าง) */
 function parsePollutant(obj,maxVal=10000,decimals=1){
   if(!obj||obj.value===undefined||obj.value===null||obj.value==="") return null;
   const v=+obj.value;
@@ -1136,7 +1261,6 @@ async function fetchSingleFirms(source,key,ms=14000){
   }finally{clearTimeout(timer)}
 }
 
-/* แปลงเวลาและฟิลด์ข้อมูลจาก GISTDA Hotspot API (รองรับทั้ง GeoJSON FeatureCollection และ JSON Array) */
 function parseGistdaDateTime(p){
   const isoRaw=p.acq_datetime||p.datetime||p.hotspot_date||p.date_time||p.timestamp||"";
   if(isoRaw){
@@ -1279,7 +1403,6 @@ async function fetchFire(runId){
     throw firstErr?firstErr.reason:new Error("all_fire_sources_failed");
   }
 
-  /* จัดเรียงตามความสำคัญของดาวเทียมและอายุข้อมูล แล้วผสาน/ยุบรวมจุดซ้ำ (ระยะ < 0.8 กม. และเวลาห่าง <= 1.5 ชม.) */
   const merged=okItems.sort((a,b)=>(a.prio-b.prio)||(a.ageHours-b.ageHours));
   const seen=new Map(),deduped=[];
   for(const f of merged){
@@ -1577,7 +1700,7 @@ let lastSheetSig="";
 function computeSheetSig(a){
   const staleMin=getStaleMinutesForArea(a);
   const staleBucket=staleMin===null?"none":(staleMin>=CFG.staleWarnMinutes?`stale_${Math.floor(staleMin/5)}`:"fresh");
-  if(!a) return `no-area|${S.st.scanning}|${staleBucket}|${S.stations.length}|${S.fires.length}|${S.fireMode}|${S.fireFromCache}|${S.st.air}|${S.st.fire}|${S.st.offline}|${lastGpsErr?lastGpsErr.code:""}`;
+  if(!a) return `no-area|${S.st.scanning}|${staleBucket}|${S.stations.length}|${S.fires.length}|${S.fireMode}|${S.fireFromCache}|${S.st.air}|${S.st.fire}|${S.st.offline}|${AFF_PRODUCTS.length}|${lastGpsErr?lastGpsErr.code:""}`;
   const e=evalArea(a), topFire=e.fires[0], serPts=S.series[String(a.id)]||[];
   const areaOk=S.areaLastOk[String(a.id)]||{};
   const mwSt=S.areaMwStatus[String(a.id)]||{};
@@ -1591,7 +1714,7 @@ function computeSheetSig(a){
     e.w?`${e.w.speed}|${e.w.deg}`:"",serPts.length,
     S.st.scanning?"1":"0",staleBucket,S.st.air,S.st.fire,S.st.airErr?"1":"0",S.st.fireErr?"1":"0",S.fireFromCache?"1":"0",
     S.st.offline?"1":"0",e.nearKm,e.farKm,S.set.key?"1":"0",S.set.gistdaKey?"1":"0",S.set.proxy?"1":"0",S.set.realtimeMin,
-    Math.floor(Date.now()/60000)].join("~");
+    AFF_PRODUCTS.length,Math.floor(Date.now()/60000)].join("~");
 }
 
 function renderPollutantsStrip(st){
@@ -1648,6 +1771,19 @@ function renderTrendSection(areaId){
       <span><i style="background:#06b6d4"></i>พยากรณ์ 24 ชม.</span>
       <span><i style="background:#eab308"></i>เกณฑ์ 37.5 µg/m³</span>
     </div></div>`;
+}
+
+function renderAffBannerHtml() {
+  if (!AFF_PRODUCTS.length) return "";
+  return `<div class="aff-banner-wrap">
+    <div class="aff-promo-bar" id="bOpenStore" role="button" tabindex="0">
+      <div class="aff-promo-info">
+        <span class="aff-promo-tag">อุปกรณ์แนะนำ</span>
+        <span class="aff-promo-text">หน้ากาก N95, เครื่องวัดฝุ่น &amp; เครื่องฟอกอากาศคัดคุ้มค่า</span>
+      </div>
+      <div class="aff-promo-btn">ดูสินค้า (${AFF_PRODUCTS.length}) →</div>
+    </div>
+  </div>`;
 }
 
 function renderSheet(force=false){
@@ -1716,7 +1852,8 @@ function renderSheet(force=false){
   const hasErr=(S.st.airErr&&!Object.keys(S.model).length)||S.st.fireErr||(a&&isAreaMwFailed(a.id))||S.st.offline;
   $("#sheet").innerHTML=`${bannerHtml}<div class="chips">${chips}</div>${body}
     <div class="status ${hasErr?"err":""}">${esc(scanStateTxt)}${msg?` · ${esc(msg)}`:""}</div>
-    <div class="row"><button type="button" class="btn live" id="bRef" ${S.st.scanning?"disabled":""}>⚡ สแกนใหม่</button>${a?`<button type="button" class="btn" id="bShare">🔗 แชร์</button><button type="button" class="btn pri" id="bFly">ดูบนแผนที่</button>`:""}</div>`;
+    <div class="row"><button type="button" class="btn live" id="bRef" ${S.st.scanning?"disabled":""}>⚡ สแกนใหม่</button>${a?`<button type="button" class="btn" id="bShare">🔗 แชร์</button><button type="button" class="btn pri" id="bFly">ดูบนแผนที่</button>`:""}</div>
+    ${renderAffBannerHtml()}`;
   if(a) requestAnimationFrame(()=>drawTrendChart(a.id));
 }
 
@@ -1729,6 +1866,7 @@ function selectArea(id){
 
 $("#sheet").addEventListener("click",ev=>{
   if(picking) return;
+  if(ev.target.closest("#bOpenStore")){openAffStore();return}
   const navLink=ev.target.closest("[data-navlat]");
   if(navLink){
     const coord=sanitizeCoord(navLink.dataset.navlat,navLink.dataset.navlng);
@@ -1755,7 +1893,7 @@ $("#sheet").addEventListener("click",ev=>{
 });
 
 const pages=["pNoti","pAdd","pSet"];
-const openP=id=>{clearScanVisuals();if(S.fullMap){S.fullMap=false;$("#app").classList.remove("fullmap")}$("#"+id).classList.add("open")};
+const openP=id=>{clearScanVisuals();closeAffStore(false);if(S.fullMap){S.fullMap=false;$("#app").classList.remove("fullmap")}$("#"+id).classList.add("open")};
 const closeAll=()=>pages.forEach(p=>$("#"+p).classList.remove("open"));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
 $("#bNoti").onclick=()=>{renderNoti();openP("pNoti");S.noti.forEach(n=>n.read=true);store("ag.noti",S.noti);updateBadge()};
@@ -2104,6 +2242,7 @@ $("#bFind").onclick=findByTyped;
 function goHome(){
   if(S.fullMap){S.fullMap=false;$("#app").classList.remove("fullmap")}
   if(picking){picking=false;$("#map").classList.remove("picking");$("#pickbar").classList.remove("show");$("#sheet").style.display="";if(pickM&&hasMap()){map.removeLayer(pickM);pickM=null}}
+  closeAffStore(false);
   closeAll();
   const a=curArea();
   if(a){requestAnimationFrame(()=>{centerArea(a,true);triggerScan2Laps(a.lat,a.lng,getFarKm())})}
@@ -2206,6 +2345,7 @@ if(lsCorrupt) toast("ตรวจพบข้อมูลที่บันท�
 const initArea=curArea();
 if(initArea) requestAnimationFrame(()=>{centerArea(initArea,false);triggerScan2Laps(initArea.lat,initArea.lng,getFarKm())});
 refresh();
+loadAffProducts();
 restartRealtimeTimer();
 setInterval(()=>{if(!document.hidden&&!S.st.scanning)renderSheet()},60000);
 (window.requestIdleCallback||setTimeout)(loadPD,50);
