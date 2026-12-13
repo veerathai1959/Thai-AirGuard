@@ -1,0 +1,29 @@
+[
+  {
+    "category": "หมวดเครื่องวัด",
+    "badge": "รุ่นเริ่มต้น • ราคาประหยัด",
+    "name": "เครื่องวัดฝุ่น PM2.5 แบบพกพา",
+    "desc": "ขนาดกะทัดรัด หน้าจอ LED อ่านค่าง่าย ชาร์จไฟผ่านสาย USB Type-C",
+    "price": "~350 บาท",
+    "img": "promo-images/product-1.webp",
+    "link": "https://s.shopee.co.th/YOUR_AFFILIATE_LINK_1"
+  },
+  {
+    "category": "หมวดเครื่องวัด",
+    "badge": "★ ยอดนิยม • คุ้มค่าที่สุด",
+    "name": "เครื่องวัดคุณภาพอากาศ เซนเซอร์เลเซอร์",
+    "desc": "วัดค่า PM2.5, PM10, อุณหภูมิ และความชื้น แม่นยำสูง แบตเตอรี่ในตัว",
+    "price": "~890 บาท",
+    "img": "promo-images/product-2.webp",
+    "link": "https://s.shopee.co.th/YOUR_AFFILIATE_LINK_2"
+  },
+  {
+    "category": "อุปกรณ์เสริม",
+    "badge": "แนะนำใช้คู่กัน",
+    "name": "ไส้กรองอากาศ HEPA H13 มาตรฐาน",
+    "desc": "กรองฝุ่นขนาดเล็ก 0.3 ไมครอนได้ 99.97% พร้อมชั้นคาร์บอนดับกลิ่น",
+    "price": "~450 บาท",
+    "img": "promo-images/product-3.webp",
+    "link": "https://s.shopee.co.th/YOUR_AFFILIATE_LINK_3"
+  }
+]
