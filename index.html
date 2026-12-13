@@ -537,7 +537,11 @@ async function loadAffProducts() {
     } catch {}
   }
   if (list === null) return;
-  list = list.filter(p => p && p.name && p.link && /^https?:\/\//i.test(String(p.link)));
+  const tr = v => String(v == null ? "" : v).trim();
+  list = list
+    .filter(p => p && typeof p === "object")
+    .map(p => ({ ...p, category: tr(p.category), badge: tr(p.badge), name: tr(p.name), desc: tr(p.desc), price: tr(p.price), img: tr(p.img), link: tr(p.link) }))
+    .filter(p => p.name && /^https?:\/\//i.test(p.link));
   if (JSON.stringify(list) === JSON.stringify(AFF_PRODUCTS)) return;
   AFF_PRODUCTS = list;
   affStoreInit = false;
