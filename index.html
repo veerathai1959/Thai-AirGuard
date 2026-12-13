@@ -263,7 +263,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
     <div class="row"><button class="btn" id="pickNo">ยกเลิก</button><button class="btn pri" id="pickOk" disabled>ใช้ตำแหน่งนี้</button></div>
   </div>
 
-  <!-- เพจรวมสินค้าแนะนำ (ดึงข้อมูลจาก products.json) -->
+  <!-- เพจรวมสินค้าแนะนำ (ดึงจาก Worker /products สำรองด้วย products.json) -->
   <div class="aff-store-page" id="pStore" aria-label="อุปกรณ์ป้องกันฝุ่นและสินค้าแนะนำ">
     <div class="ph">
       <button type="button" class="aff-back-btn" id="bCloseStore">← กลับเข้าสู่โปรแกรม</button>
@@ -273,6 +273,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent
       <div class="aff-store-intro">
         <h3>อุปกรณ์รับมือฝุ่น PM2.5 และคุณภาพอากาศ</h3>
         <p>เลือกดูตามหมวดหมู่ กดปุ่ม "ดูบน Shopee" เพื่อตรวจสอบโปรโมชันและรีวิวจากผู้ซื้อจริง</p>
+        <p class="disc">ลิงก์สินค้าเป็นแบบ affiliate รายได้ใช้เป็นค่าพัฒนาและค่าเซิร์ฟเวอร์ของโปรแกรม ไม่มีผลต่อข้อมูลฝุ่นและคำแนะนำ</p>
       </div>
       <div class="aff-filter-bar" id="affCatFilters"></div>
       <div class="aff-product-grid" id="affProductGrid"></div>
@@ -521,15 +522,27 @@ let AFF_PRODUCTS = [];
 let affStoreInit = false;
 
 async function loadAffProducts() {
+  let list = null;
+  /* 1) ดึงจาก Worker (admin ส่งขึ้นมาให้) */
   try {
-    const res = await fetch(`products.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) {
-      AFF_PRODUCTS = data;
-      renderSheet(true);
-    }
+    const base = new URL(CFG.proxy).origin;
+    const res = await fetch(`${base}/products`);
+    if (res.ok) { const data = await res.json(); if (Array.isArray(data)) list = data; }
   } catch {}
+  /* 2) สำรอง: products.json ข้างไฟล์โปรแกรม */
+  if (list === null) {
+    try {
+      const res = await fetch(`products.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) { const data = await res.json(); if (Array.isArray(data)) list = data; }
+    } catch {}
+  }
+  if (list === null) return;
+  list = list.filter(p => p && p.name && p.link && /^https?:\/\//i.test(String(p.link)));
+  if (JSON.stringify(list) === JSON.stringify(AFF_PRODUCTS)) return;
+  AFF_PRODUCTS = list;
+  affStoreInit = false;
+  if (!list.length && $("#pStore").classList.contains("open")) closeAffStore(false);
+  renderSheet(true);
 }
 
 function renderAffCards(selectedCat = "ทั้งหมด") {
@@ -1783,6 +1796,7 @@ function renderAffBannerHtml() {
       </div>
       <div class="aff-promo-btn">ดูสินค้า (${AFF_PRODUCTS.length}) →</div>
     </div>
+    <p class="disc" style="margin:8px 2px 0">ลิงก์สินค้าเป็นแบบ affiliate รายได้ใช้เป็นค่าพัฒนาและค่าเซิร์ฟเวอร์ของโปรแกรม ไม่มีผลต่อข้อมูลฝุ่นและคำแนะนำ</p>
   </div>`;
 }
 
