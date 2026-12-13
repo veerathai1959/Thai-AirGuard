@@ -1,3 +1,6 @@
 name = "thai-airguard"
 main = "worker.js"
 compatibility_date = "2026-01-01"
+[[kv_namespaces]]
+binding = "PRODUCTS"
+id = "7b0dccbff70a4a61b092752f210268a9"
